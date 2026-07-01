@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KCDS Hospital Management System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#dashboard"><span>HC</span><strong>KCDS Hospital</strong></a>
+    <nav>
+      <a href="#dashboard">Dashboard</a>
+      <a href="#patients">Patients</a>
+      <a href="#doctors">Doctors</a>
+      <a href="#appointments">Appointments</a>
+      <a href="#rolePanel">Roles</a>
+    </nav>
+    <div class="sidebar-card">
+      <span>Database</span>
+      <strong id="dbMode">Loading</strong>
+      <p>Role-based hospital operations with MongoDB persistence.</p>
+    </div>
+  </aside>
+
+  <main class="app-shell">
+    <header class="topbar" id="dashboard">
+      <div>
+        <p class="kicker">Patient, doctor and appointment system</p>
+        <h1>Hospital Management System with role-based dashboards.</h1>
+      </div>
+      <div class="role-switch" id="rolePanel">
+        <button type="button" data-role="Admin">Admin</button>
+        <button type="button" data-role="Doctor">Doctor</button>
+        <button type="button" data-role="Reception">Reception</button>
+      </div>
+    </header>
+
+    <section class="stats" id="stats"></section>
+
+    <section class="hero-band">
+      <div>
+        <span id="roleLabel">Admin Dashboard</span>
+        <strong id="roleTitle">Hospital command center</strong>
+        <p id="roleDescription">Manage patients, doctors, departments, appointments and live operational status from one polished dashboard.</p>
+      </div>
+      <div class="mini-panels">
+        <article><small>Emergency</small><b>24/7</b></article>
+        <article><small>Doctors</small><b>Live</b></article>
+        <article><small>Appointments</small><b>Tracked</b></article>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <form class="panel" id="patientForm">
+        <div class="section-head">
+          <span>Patient Module</span>
+          <h2>Register Patient</h2>
+        </div>
+        <div class="form-grid">
+          <label>Patient ID<input name="patientId" required placeholder="PAT-1004"></label>
+          <label>Name<input name="name" required placeholder="Patient name"></label>
+          <label>Age<input name="age" type="number" min="0" max="120" value="30" required></label>
+          <label>Gender<select name="gender"><option>Male</option><option>Female</option><option>Other</option></select></label>
+          <label>Phone<input name="phone" required maxlength="10" placeholder="10 digit mobile"></label>
+          <label>Blood Group<select name="bloodGroup"><option>O+</option><option>O-</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option></select></label>
+          <label>Department<select name="department">{% for item in departments %}<option>{{ item }}</option>{% endfor %}</select></label>
+          <label>Status<select name="status"><option>Out Patient</option><option>Admitted</option><option>Observation</option><option>Discharged</option></select></label>
+        </div>
+        <label>Condition<input name="condition" required placeholder="Symptoms / diagnosis"></label>
+        <button type="submit">Save Patient</button>
+        <p class="form-message" id="patientMessage"></p>
+      </form>
+
+      <form class="panel" id="doctorForm">
+        <div class="section-head">
+          <span>Doctor Module</span>
+          <h2>Add Doctor</h2>
+        </div>
+        <div class="form-grid">
+          <label>Doctor ID<input name="doctorId" required placeholder="DOC-CARD-04"></label>
+          <label>Name<input name="name" required placeholder="Doctor name"></label>
+          <label>Department<select name="department">{% for item in departments %}<option>{{ item }}</option>{% endfor %}</select></label>
+          <label>Qualification<input name="qualification" required placeholder="MD General Medicine"></label>
+          <label>Phone<input name="phone" required maxlength="10" placeholder="10 digit mobile"></label>
+          <label>Email<input name="email" required type="email" placeholder="doctor@hospital.com"></label>
+          <label>Room<input name="room" required placeholder="G-101"></label>
+          <label>Availability<select name="availability"><option>Available</option><option>In Consultation</option><option>In Surgery</option><option>Off Duty</option></select></label>
+        </div>
+        <button type="submit">Save Doctor</button>
+        <p class="form-message" id="doctorMessage"></p>
+      </form>
+    </section>
+
+    <section class="panel data-panel" id="patients">
+      <div class="section-head row">
+        <div>
+          <span>Patient Records</span>
+          <h2>Patients and Cases</h2>
+        </div>
+        <input id="patientSearch" type="search" placeholder="Search patients">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Patient</th><th>Case</th><th>Department</th><th>Blood</th><th>Status</th></tr></thead>
+          <tbody id="patientRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel data-panel" id="doctors">
+      <div class="section-head row">
+        <div>
+          <span>Doctor Records</span>
+          <h2>Doctor Availability</h2>
+        </div>
+        <input id="doctorSearch" type="search" placeholder="Search doctors">
+      </div>
+      <div class="doctor-grid" id="doctorGrid"></div>
+    </section>
+
+    <section class="workspace" id="appointments">
+      <form class="panel" id="appointmentForm">
+        <div class="section-head">
+          <span>Appointment Module</span>
+          <h2>Book Appointment</h2>
+        </div>
+        <div class="form-grid">
+          <label>Appointment No<input name="appointmentNo" placeholder="APT-5003"></label>
+          <label>Patient Name<input name="patientName" required placeholder="Patient name"></label>
+          <label>Doctor Name<input name="doctorName" required placeholder="Doctor name"></label>
+          <label>Department<select name="department">{% for item in departments %}<option>{{ item }}</option>{% endfor %}</select></label>
+          <label>Date<input name="date" type="date" required></label>
+          <label>Time<input name="time" type="time" required></label>
+          <label>Status<select name="status">{% for item in appointment_statuses %}<option>{{ item }}</option>{% endfor %}</select></label>
+        </div>
+        <label>Reason<input name="reason" required placeholder="Consultation reason"></label>
+        <button type="submit">Book Appointment</button>
+        <p class="form-message" id="appointmentMessage"></p>
+      </form>
+
+      <section class="panel">
+        <div class="section-head">
+          <span>Live Queue</span>
+          <h2>Appointments</h2>
+        </div>
+        <div class="appointment-list" id="appointmentList"></div>
+      </section>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
